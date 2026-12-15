@@ -12,6 +12,8 @@
 #   macOS/Linux: extracts machine-violet-*.tar.gz
 set -euo pipefail
 
+source "$(dirname "${BASH_SOURCE[0]}")/extract-zip.sh"
+
 ARTIFACT_DIR="${1:?usage: replay-packaged-binary.sh <artifact-dir>}"
 EXTRACT="$(mktemp -d)"
 trap 'rm -rf "$EXTRACT"' EXIT
@@ -21,7 +23,7 @@ TARBALL="$(find "$ARTIFACT_DIR" -iname 'machine-violet-*.tar.gz' | head -1 || tr
 
 if [ -n "$PORTABLE_ZIP" ]; then
   echo "Extracting portable bundle: $PORTABLE_ZIP"
-  unzip -q "$PORTABLE_ZIP" -d "$EXTRACT"
+  extract_zip "$PORTABLE_ZIP" "$EXTRACT"
   BIN="$(find "$EXTRACT" -iname 'MachineViolet.exe' -type f | head -1 || true)"
 elif [ -n "$TARBALL" ]; then
   echo "Extracting tarball: $TARBALL"

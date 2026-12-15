@@ -13,6 +13,8 @@
 # Run from the repo root, after build-dist.js has populated dist/.
 set -euo pipefail
 
+source "$(dirname "${BASH_SOURCE[0]}")/extract-zip.sh"
+
 # Stable 1.25 includes Kitty keyboard protocol support, which fixes
 # Backspace/Home/End input corruption on Windows (ConPTY bug).
 WT_VERSION="1.25.2733.0"
@@ -31,8 +33,7 @@ echo "$WT_SHA256  wt-portable.zip" | sha256sum -c -
 # must be siblings — portable mode only reads the latter two next to the exe.
 rm -rf wt-extract
 mkdir -p wt-extract dist/terminal
-# Use the Windows inbox extractor rather than unzip from the runner image.
-powershell.exe -NoProfile -NonInteractive -Command '$ErrorActionPreference = "Stop"; Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory("wt-portable.zip", "wt-extract")'
+extract_zip wt-portable.zip wt-extract
 
 # Locate the exe rather than hardcoding the wrapper name, but bail if it's
 # absent: `dirname ""` is `.`, which would turn the mv below into
