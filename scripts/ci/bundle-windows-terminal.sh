@@ -31,7 +31,8 @@ echo "$WT_SHA256  wt-portable.zip" | sha256sum -c -
 # must be siblings — portable mode only reads the latter two next to the exe.
 rm -rf wt-extract
 mkdir -p wt-extract dist/terminal
-unzip -q wt-portable.zip -d wt-extract
+# Use the Windows inbox extractor rather than unzip from the runner image.
+powershell.exe -NoProfile -NonInteractive -Command '$ErrorActionPreference = "Stop"; Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory("wt-portable.zip", "wt-extract")'
 
 # Locate the exe rather than hardcoding the wrapper name, but bail if it's
 # absent: `dirname ""` is `.`, which would turn the mv below into
